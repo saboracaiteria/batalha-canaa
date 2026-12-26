@@ -1,7 +1,9 @@
 // Simple backup of original working version
 import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { GameState, GameSettings, PlayerStats } from '../types';
+import { getGameState } from '../types.ts';
+const GameState = getGameState();
+import type { GameSettings, PlayerStats } from '../types.ts';
 
 interface Props {
     gameState: GameState;
@@ -15,6 +17,8 @@ const MAP_SIZE = 180;
 const BOT_VISION = 100;
 
 const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, onGameOver, inputRef }) => {
+    const safeUpdateStats = typeof onUpdateStats === 'function' ? onUpdateStats : () => {};
+    const safeGameOver = typeof onGameOver === 'function' ? onGameOver : () => {};
     const containerRef = useRef<HTMLDivElement>(null);
     const internalRef = useRef<any>({
         health: 100, kills: 0, alive: 0,
@@ -23,20 +27,21 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
         gameTime: 0,
         vel: new THREE.Vector3(),
         currentYaw: 0,
-        smoothFov: settings.fov,
+        smoothFov: settings?.fov || 75,
         shake: 0,
         currentGrenadeType: 'explosive'
     });
 
     useEffect(() => {
         if (!containerRef.current) return;
+        const input = inputRef?.current || { x: 0, y: 0, yaw: 0, pitch: 0, isSprinting: false, isADS: false, jump: false, firing: false, grenade: false, grenadeType: 'explosive' };
 
         // --- RENDERER & SCENE ---
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x87CEEB);
         scene.fog = new THREE.FogExp2(0x87CEEB, 0.0015);
 
-        const camera = new THREE.PerspectiveCamera(settings.fov, window.innerWidth / window.innerHeight, 0.1, 5000);
+        const camera = new THREE.PerspectiveCamera(settings?.fov || 75, window.innerWidth / window.innerHeight, 0.1, 5000);
         const renderer = new THREE.WebGLRenderer({
             antialias: false, // DESABILITADO PARA MELHOR FPS
             powerPreference: "high-performance",
@@ -361,7 +366,7 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
         scene.add(player);
 
         // Spawn de Bots DENTRO das casas e LONGE do player
-        const botCount = Math.min(settings.botCount, housePositions.length);
+        const botCount = Math.min(settings?.botCount || 10, housePositions.length);
         const shuffledHouses = housePositions.sort(() => 0.5 - Math.random());
 
         let botsSpawned = 0;
@@ -381,7 +386,7 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                 botsSpawned++;
             }
         }
-        onUpdateStats({ alive: enemies.length + 1 });
+        safeUpdateStats({ alive: enemies.length + 1 });
 
         const zone = new THREE.Mesh(
             new THREE.CylinderGeometry(MAP_SIZE, MAP_SIZE, 300, 64, 1, true),
@@ -420,7 +425,7 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
             lastTime = now;
 
             const core = internalRef.current;
-            const input = inputRef.current;
+            const input = inputRef?.current || { x: 0, y: 0, yaw: 0, pitch: 0, isSprinting: false, isADS: false, jump: false, firing: false, grenade: false, grenadeType: 'explosive' };
             core.gameTime += dt;
 
             if (gameState === GameState.PLAYING) {
@@ -581,8 +586,8 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                                 scene.remove(hit);
                                 enemies.splice(hitBotIdx, 1);
                                 core.kills++;
-                                onUpdateStats({ kills: core.kills, alive: enemies.length + 1 });
-                                if (enemies.length === 0) onGameOver(true);
+                                safeUpdateStats({ kills: core.kills, alive: enemies.length + 1 });
+                                if (enemies.length === 0) safeGameOver(true);
                             }
                         }
                     }
@@ -604,7 +609,7 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                     const m = medkits[i]; m.rotation.y += 0.08 * frameScale;
                     if (m.position.distanceToSquared(player.position) < 9) { // 3^2 = 9
                         core.health = Math.min(100, core.health + 40);
-                        onUpdateStats({ health: core.health });
+                        safeUpdateStats({ health: core.health });
                         scene.remove(m); medkits.splice(i, 1);
                     }
                 }
@@ -638,8 +643,8 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                                 // Dano no Jogador
                                 if (distToExplosionSq < 225) { // 15m
                                     core.health -= 50 * (1.0 - distToExplosion / 15);
-                                    onUpdateStats({ health: core.health });
-                                    if (core.health <= 0) onGameOver(false);
+                                    safeUpdateStats({ health: core.health });
+                                    if (core.health <= 0) safeGameOver(false);
                                 }
                             }
 
@@ -729,7 +734,7 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                         }
 
                         ud.fireTimer += dt;
-                        const fireRate = settings.difficulty === 'hard' ? 1.0 : 1.6;
+                        const fireRate = settings?.difficulty === 'hard' ? 1.0 : 1.6;
 
                         if (ud.fireTimer >= fireRate) {
                             ud.fireTimer = 0;
@@ -763,9 +768,9 @@ const GameSceneBackup: React.FC<Props> = ({ gameState, settings, onUpdateStats, 
                                 setTimeout(() => { if (ud.flash) ud.flash.intensity = 0; }, 50);
 
                                 // Random Accuracy (Nerf)
-                                const accuracy = settings.difficulty === 'hard' ? 0.9 : 0.7;
-                                if (Math.random() < accuracy) {
-                                    const damage = settings.difficulty === 'hard' ? 3 : 2;
+                            const accuracy = settings?.difficulty === 'hard' ? 0.9 : 0.7;
+                            if (Math.random() < accuracy) {
+                                const damage = settings?.difficulty === 'hard' ? 3 : 2;
                                     core.health -= damage;
                                     onUpdateStats({ health: core.health });
 

@@ -1,10 +1,18 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { GameState, GameSettings, PlayerStats } from './types';
-import GameScene from './components/GameSceneSimple'; // Usando a versão OTIMIZADA
-import GameUI from './components/GameUI';
-import StartScreen from './components/StartScreen';
-import GameOverScreen from './components/GameOverScreen';
+import { getGameState } from './types.ts';
+const GameState = getGameState();
+type GameState = typeof GameState[keyof typeof GameState];
+import type { GameSettings, PlayerStats } from './types.ts';
+import GameScene from './components/GameSceneSimple.tsx';
+import GameUI from './components/GameUI.tsx';
+import StartScreen from './components/StartScreen.tsx';
+import GameOverScreen from './components/GameOverScreen.tsx';
+
+const _GameScene = (GameScene as any).default || GameScene;
+const _GameUI = (GameUI as any).default || GameUI;
+const _StartScreen = (StartScreen as any).default || StartScreen;
+const _GameOverScreen = (GameOverScreen as any).default || GameOverScreen;
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.START);
@@ -76,7 +84,7 @@ const App: React.FC = () => {
 
   return (
     <div className="relative w-full h-full bg-slate-950 overflow-hidden">
-      <GameScene
+      <_GameScene
         gameState={gameState}
         settings={settings}
         onUpdateStats={onUpdateStats}
@@ -85,7 +93,7 @@ const App: React.FC = () => {
       />
 
       {gameState === GameState.START && (
-        <StartScreen
+        <_StartScreen
           onStart={() => setGameState(GameState.PLAYING)}
           settings={settings}
           setSettings={setSettings}
@@ -95,7 +103,7 @@ const App: React.FC = () => {
       )}
 
       {(gameState === GameState.PLAYING || gameState === GameState.PAUSED || (gameState === GameState.START && isEditingHUD)) && (
-        <GameUI
+        <_GameUI
           gameState={gameState}
           stats={stats}
           settings={settings}
@@ -108,7 +116,7 @@ const App: React.FC = () => {
       )}
 
       {gameState === GameState.GAMEOVER && (
-        <GameOverScreen stats={stats} onRestart={() => window.location.reload()} />
+        <_GameOverScreen stats={stats} onRestart={() => window.location.reload()} />
       )}
     </div>
   );

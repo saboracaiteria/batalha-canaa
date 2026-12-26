@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 
-export enum GameState {
-  START,
-  PLAYING,
-  PAUSED,
-  GAMEOVER
-}
+const GameState = {
+  START: 0,
+  PLAYING: 1,
+  PAUSED: 2,
+  GAMEOVER: 3
+} as const;
+type GameState = typeof GameState[keyof typeof GameState];
 
 export interface HUDPosition {
   x: number;
@@ -32,13 +33,14 @@ export interface GameSettings {
   };
 }
 
-export enum WeaponType {
-  RIFLE = 'rifle',
-  SHOTGUN = 'shotgun',
-  SNIPER = 'sniper',
-  PISTOL = 'pistol',
-  SMG = 'smg'
-}
+const WeaponType = {
+  RIFLE: 'rifle',
+  SHOTGUN: 'shotgun',
+  SNIPER: 'sniper',
+  PISTOL: 'pistol',
+  SMG: 'smg'
+} as const;
+type WeaponType = typeof WeaponType[keyof typeof WeaponType];
 
 export interface Weapon {
   type: WeaponType;
@@ -55,11 +57,12 @@ export interface Weapon {
   recoil: number;
 }
 
-export enum GrenadeType {
-  EXPLOSIVE = 'explosive',
-  SMOKE = 'smoke',
-  FLASH = 'flash'
-}
+const GrenadeType = {
+  EXPLOSIVE: 'explosive',
+  SMOKE: 'smoke',
+  FLASH: 'flash'
+} as const;
+type GrenadeType = typeof GrenadeType[keyof typeof GrenadeType];
 
 export interface Grenade {
   type: GrenadeType;
@@ -68,12 +71,13 @@ export interface Grenade {
   count: number;
 }
 
-export enum ArmorLevel {
-  NONE = 0,
-  LEVEL1 = 1,
-  LEVEL2 = 2,
-  LEVEL3 = 3
-}
+const ArmorLevel = {
+  NONE: 0,
+  LEVEL1: 1,
+  LEVEL2: 2,
+  LEVEL3: 3
+} as const;
+type ArmorLevel = typeof ArmorLevel[keyof typeof ArmorLevel];
 
 export interface Armor {
   level: ArmorLevel;
@@ -81,12 +85,13 @@ export interface Armor {
   maxDurability: number;
 }
 
-export enum PowerUpType {
-  ADRENALINE = 'adrenaline',
-  MEDKIT = 'medkit',
-  ARMOR_REPAIR = 'armor_repair',
-  AMMO = 'ammo'
-}
+const PowerUpType = {
+  ADRENALINE: 'adrenaline',
+  MEDKIT: 'medkit',
+  ARMOR_REPAIR: 'armor_repair',
+  AMMO: 'ammo'
+} as const;
+type PowerUpType = typeof PowerUpType[keyof typeof PowerUpType];
 
 export interface PowerUp {
   type: PowerUpType;
@@ -108,15 +113,16 @@ export interface PlayerStats {
   isInvulnerable?: boolean;
 }
 
-export enum BotState {
-  IDLE = 'idle',
-  PATROL = 'patrol',
-  CHASE = 'chase',
-  COMBAT = 'combat',
-  SEEK_COVER = 'seek_cover',
-  HEALING = 'healing',
-  LOOTING = 'looting'
-}
+const BotState = {
+  IDLE: 'idle',
+  PATROL: 'patrol',
+  CHASE: 'chase',
+  COMBAT: 'combat',
+  SEEK_COVER: 'seek_cover',
+  HEALING: 'healing',
+  LOOTING: 'looting'
+} as const;
+type BotState = typeof BotState[keyof typeof BotState];
 
 export interface BotAI {
   state: BotState;
@@ -128,4 +134,61 @@ export interface BotAI {
   awareness: number; // 0-1
   aggression: number; // 0-1
   coverPosition: THREE.Vector3 | null;
+}
+
+export function getGameState() {
+  return {
+    START: 0,
+    PLAYING: 1,
+    PAUSED: 2,
+    GAMEOVER: 3
+  };
+}
+
+export function getWeaponType() {
+  return {
+    RIFLE: 'rifle',
+    SHOTGUN: 'shotgun',
+    SNIPER: 'sniper',
+    PISTOL: 'pistol',
+    SMG: 'smg'
+  };
+}
+
+export function getGrenadeType() {
+  return {
+    EXPLOSIVE: 'explosive',
+    SMOKE: 'smoke',
+    FLASH: 'flash'
+  };
+}
+
+export function getArmorLevel() {
+  return {
+    NONE: 0,
+    LEVEL1: 1,
+    LEVEL2: 2,
+    LEVEL3: 3
+  };
+}
+
+export function getPowerUpType() {
+  return {
+    ADRENALINE: 'adrenaline',
+    MEDKIT: 'medkit',
+    ARMOR_REPAIR: 'armor_repair',
+    AMMO: 'ammo'
+  };
+}
+
+export function getBotState() {
+  return {
+    IDLE: 'idle',
+    PATROL: 'patrol',
+    CHASE: 'chase',
+    COMBAT: 'combat',
+    SEEK_COVER: 'seek_cover',
+    HEALING: 'healing',
+    LOOTING: 'looting'
+  };
 }

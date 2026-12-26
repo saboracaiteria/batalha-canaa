@@ -1,5 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { GameState, PlayerStats, GameSettings, WeaponType } from '../types';
+import { getGameState, getWeaponType } from '../types.ts';
+const GameState = getGameState();
+const WeaponType = getWeaponType();
+import type { PlayerStats, GameSettings } from '../types.ts';
 
 interface Props {
   gameState: GameState;

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { PlayerStats } from '../types';
+import { PlayerStats } from '../types.ts';
 
 interface Props {
   stats: PlayerStats;

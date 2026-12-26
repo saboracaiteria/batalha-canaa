@@ -17,7 +17,7 @@ const JUMP_FORCE = 15.0;
 const WALK_SPEED = 12.0;
 const RUN_SPEED = 20.0;
 
-const GameScene: React.FC<Props> = ({ gameState, settings, onUpdateStats, onGameOver, onTogglePause, inputRef }) => {
+const GameScene: React.FC<Props> = ({ gameState, settings, onUpdateStats, onGameOver, onTogglePause = () => {}, inputRef }) => {
     const containerRef = useRef<HTMLDivElement>(null);
 
     // MEMORY OPTIMIZATION: Extended Pool
@@ -409,7 +409,7 @@ const GameScene: React.FC<Props> = ({ gameState, settings, onUpdateStats, onGame
             pool.v3.subVectors(pool.v2, pool.v1).normalize();
             pool.raycaster.set(pool.v1, pool.v3);
             const cHits = pool.raycaster.intersectObjects([groundRef.current!, ...obstacles], true);
-            if (cHits.length > 0 && cHits[0].distance < cDist) camera.position.copy(cHits[0].point.sub(pool.v3.multiplyScalar(0.2)));
+            if (cHits.length > 0 && cHits[0].distance < cDist) camera.position.copy(cHits[0].point.sub(pool.v3.clone().multiplyScalar(0.2)));
             else camera.position.copy(pool.v2);
             camera.lookAt(pool.v1);
 

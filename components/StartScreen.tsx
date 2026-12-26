@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { GameSettings } from '../types';
+import { GameSettings } from '../types.ts';
 
 interface Props {
   onStart: () => void;
